@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ca" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Conflicts — Conflict Tracker</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🌍 Conflict Tracker</h1>
+        <a th:href="@{/web/conflicts/new}" class="btn-primary">+ Nou conflicte</a>
+    </header>
+
+    <div class="filters">
+        <a th:href="@{/web/conflicts}" class="filter-tag" th:classappend="${currentStatus == null} ? 'active'">Tots</a>
+        <a th:each="st : ${statuses}"
+           th:href="@{/web/conflicts(status=${st})}"
+           th:text="${st}"
+           class="filter-tag"
+           th:classappend="${currentStatus == st} ? 'active'"></a>
+    </div>
+
+    <table th:if="${not #lists.isEmpty(conflicts)}">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Inici</th>
+            <th>Estat</th>
+            <th>Descripció</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${conflicts}">
+            <td th:text="${c.id}"></td>
+            <td>
+                <a th:href="@{'/web/conflicts/' + ${c.id}}" th:text="${c.name}"></a>
+            </td>
+            <td th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')}"></td>
+            <td>
+                <span class="badge" th:classappend="${c.status.name().toLowerCase()}" th:text="${c.status}"></span>
+            </td>
+            <td class="description" th:text="${c.description != null && c.description.length() > 80 ? c.description.substring(0, 80) + '…' : c.description}"></td>
+            <td>
+                <a th:href="@{'/web/conflicts/' + ${c.id}}">Veure</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p th:if="${#lists.isEmpty(conflicts)}" class="empty">No s'han trobat conflictes.</p>
+</div>
+</body>
+</html>

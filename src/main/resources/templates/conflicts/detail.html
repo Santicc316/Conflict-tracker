@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ca" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${conflict.name}">Detall</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <a th:href="@{/web/conflicts}" class="btn-back">← Tornar a la llista</a>
+
+    <article class="detail-card">
+        <header>
+            <h1 th:text="${conflict.name}"></h1>
+            <span class="badge" th:classappend="${conflict.status.name().toLowerCase()}" th:text="${conflict.status}"></span>
+        </header>
+
+        <dl>
+            <dt>ID</dt><dd th:text="${conflict.id}"></dd>
+            <dt>Data d'inici</dt><dd th:text="${#temporals.format(conflict.startDate, 'dd MMMM yyyy')}"></dd>
+            <dt>Estat</dt><dd th:text="${conflict.status}"></dd>
+            <dt>Esdeveniments</dt><dd th:text="${conflict.totalEvents}"></dd>
+        </dl>
+
+        <section>
+            <h2>Descripció</h2>
+            <p th:text="${conflict.description ?: 'Sense descripció.'}"></p>
+        </section>
+
+        <section th:if="${not #lists.isEmpty(conflict.countries)}">
+            <h2>Països involucrats</h2>
+            <ul class="tags">
+                <li th:each="co : ${conflict.countries}">
+                    <span class="country-tag" th:text="${co.name + ' (' + co.code + ')'}"></span>
+                </li>
+            </ul>
+        </section>
+
+        <section th:if="${not #lists.isEmpty(conflict.factions)}">
+            <h2>Faccions</h2>
+            <ul class="factions-list">
+                <li th:each="f : ${conflict.factions}">
+                    <strong th:text="${f.name}"></strong>
+                    <span th:if="${not #lists.isEmpty(f.supportingCountries)}">
+                        — Suport de:
+                        <span th:each="sc, iter : ${f.supportingCountries}">
+                            <span th:text="${sc.code}"></span><span th:if="${!iter.last}">, </span>
+                        </span>
+                    </span>
+                </li>
+            </ul>
+        </section>
+
+        <form th:action="@{'/web/conflicts/' + ${conflict.id} + '/delete'}" method="post" class="actions"
+              onsubmit="return confirm('Segur que vols eliminar aquest conflicte?')">
+            <button type="submit" class="btn-danger">Eliminar conflicte</button>
+        </form>
+    </article>
+</div>
+</body>
+</html>
